@@ -1114,6 +1114,8 @@ class OLSConfig(BaseModel):
 
     skills: Optional[SkillsConfig] = None
 
+    sympozium_backend: Optional[dict] = None
+
     def __init__(
         self, data: Optional[dict] = None, ignore_missing_certs: bool = False
     ) -> None:
@@ -1173,6 +1175,8 @@ class OLSConfig(BaseModel):
             self.tools_approval = ToolsApprovalConfig(**data.get("tools_approval"))
         if data.get("skills", None) is not None:
             self.skills = SkillsConfig(**data.get("skills"))
+
+        self.sympozium_backend = data.get("sympozium_backend", None)
 
     def validate_yaml(self, disable_tls: bool = False) -> None:
         """Validate OLS config."""

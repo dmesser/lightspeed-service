@@ -4,7 +4,7 @@ ARG HERMETIC=false
 
 FROM --platform=linux/amd64 ${LIGHTSPEED_RAG_CONTENT_IMAGE} as lightspeed-rag-content
 
-FROM --platform=$BUILDPLATFORM registry.redhat.io/ubi9/ubi-minimal:latest
+FROM registry.redhat.io/ubi9/ubi-minimal:latest
 ARG VERSION
 ARG APP_ROOT=/app-root
 

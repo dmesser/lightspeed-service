@@ -1,4 +1,8 @@
-"""Handlers for tool approval decision endpoints."""
+"""Handlers for tool approval decision endpoints.
+
+Supports both the in-memory OLS approval flow and forwarding decisions
+to Sympozium's approval router when the Sympozium backend is enabled.
+"""
 
 import logging
 from typing import Any
@@ -50,8 +54,30 @@ async def submit_tool_approval_decision(
     request: ToolApprovalDecisionRequest,
     auth: tuple[str, str, bool, str] = Depends(auth_dependency),
 ) -> None:
-    """Submit user decision for a pending tool approval request."""
+    """Submit user decision for a pending tool approval request.
+
+    When a Sympozium backend is configured, decisions are forwarded to
+    Sympozium's approval API in addition to the in-memory store.
+    """
     del auth  # Auth dependency enforces request authentication.
+
+    # Try Sympozium backend first if configured.
+    sympozium_backend = getattr(config, "sympozium_backend", None)
+    if sympozium_backend is not None:
+        success = await sympozium_backend.submit_approval(
+            request.approval_id,
+            request.approved,
+        )
+        if success:
+            logger.info(
+                "Approval decision forwarded to Sympozium: id=%s approved=%s",
+                request.approval_id,
+                request.approved,
+            )
+            return
+        logger.warning(
+            "Sympozium approval forwarding failed, falling back to in-memory store"
+        )
 
     result = set_approval_decision(request.approval_id, request.approved)
     match result:

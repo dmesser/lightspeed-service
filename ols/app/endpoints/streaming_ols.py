@@ -51,6 +51,8 @@ LLM_TOKEN_EVENT = "token"  # noqa: S105
 LLM_REASONING_EVENT = "reasoning"
 LLM_TOOL_CALL_EVENT = "tool_call"
 LLM_TOOL_RESULT_EVENT = "tool_result"
+LLM_TOOL_APPROVAL_REQUEST_EVENT = "tool_approval_request"
+LLM_ACTIONS_EVENT = "actions"
 LLM_HISTORY_COMPRESSION_START_EVENT = StreamChunkType.HISTORY_COMPRESSION_START.value
 LLM_HISTORY_COMPRESSION_END_EVENT = StreamChunkType.HISTORY_COMPRESSION_END.value
 
@@ -170,6 +172,11 @@ def stream_event(data: dict[str, object], event_type: str, media_type: str) -> s
                 text_output = f"\nTool call: {json.dumps(data)}\n"
             case "tool_result":
                 text_output = f"\nTool result: {json.dumps(data)}\n"
+            case "tool_approval_request":
+                text_output = (
+                    f"\n⚠️  Approval required for tool '{data.get('toolName', 'unknown')}': "
+                    f"{json.dumps(data.get('toolArgs', {}))}\n"
+                )
             case "history_compression_start":
                 text_output = f"\nHistory compression start: {json.dumps(data)}\n"
             case "history_compression_end":
@@ -407,6 +414,18 @@ async def response_processing_wrapper(  # noqa: C901  # pylint: disable=R0912,R0
                     yield stream_event(
                         data=item.data,
                         event_type=LLM_TOOL_RESULT_EVENT,
+                        media_type=media_type,
+                    )
+                case StreamChunkType.TOOL_APPROVAL_REQUEST:
+                    yield stream_event(
+                        data=item.data,
+                        event_type=LLM_TOOL_APPROVAL_REQUEST_EVENT,
+                        media_type=media_type,
+                    )
+                case StreamChunkType.ACTIONS:
+                    yield stream_event(
+                        data=item.data,
+                        event_type=LLM_ACTIONS_EVENT,
                         media_type=media_type,
                     )
                 case StreamChunkType.HISTORY_COMPRESSION_START:

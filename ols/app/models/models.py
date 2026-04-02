@@ -994,10 +994,12 @@ class StreamChunkType(StrEnum):
     TEXT = "text"
     TOOL_CALL = "tool_call"
     TOOL_RESULT = "tool_result"
+    TOOL_APPROVAL_REQUEST = "tool_approval_request"
     HISTORY_COMPRESSION_START = "history_compression_start"
     HISTORY_COMPRESSION_END = "history_compression_end"
     END = "end"
     REASONING = "reasoning"
+    ACTIONS = "actions"
 
 
 @dataclass

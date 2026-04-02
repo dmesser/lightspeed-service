@@ -521,6 +521,25 @@ def generate_response(
         SummarizerResponse or Generator, depending on the streaming flag.
     """
     try:
+        # Use Sympozium backend when configured.
+        sympozium_cfg = getattr(config.ols_config, "sympozium_backend", None)
+        if sympozium_cfg and streaming:
+            import os
+
+            from ols.src.backends.sympozium import SympoziumBackend
+
+            api_key = os.environ.get("SYMPOZIUM_API_KEY", "") or sympozium_cfg.get("api_key", "")
+            backend = SympoziumBackend(
+                base_url=sympozium_cfg.get("url", ""),
+                instance_name=sympozium_cfg.get("instance_name", "openshift-lightspeed"),
+                api_key=api_key,
+            )
+            return backend.stream_query(
+                query=llm_request.query,
+                conversation_id=conversation_id,
+                system_prompt=llm_request.system_prompt or "",
+            )
+
         docs_summarizer = DocsSummarizer(
             provider=llm_request.provider,
             model=llm_request.model,
